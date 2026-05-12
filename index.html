@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>A Special Letter For You 💌</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=EB+Garamond:ital,wght@0,400;1,400&family=Pinyon+Script&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --cream: #fdf6ec;
+      --warm: #f5e6d0;
+      --rose: #c0687a;
+      --blush: #e8a0aa;
+      --deep: #5a2535;
+      --ink: #2b1a22;
+      --gold: #c9a96e;
+      --gold-light: #e8d5b0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      font-family: 'EB Garamond', serif;
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23c0687a' d='M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z'/%3E%3C/svg%3E"), auto;
+    }
+
+    /* ── Floating petals ── */
+    .petal {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0;
+      animation: fall linear infinite;
+      z-index: 0;
+    }
+    @keyframes fall {
+      0%   { transform: translateY(-60px) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.65; }
+      90%  { opacity: 0.45; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* ── Envelope intro ── */
+    #envelope-screen {
+      position: fixed; inset: 0; z-index: 100;
+      background: radial-gradient(ellipse at 50% 40%, #f5d8c8 0%, #e8b8b8 40%, #c47080 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      transition: opacity 0.9s ease, visibility 0.9s;
+    }
+    #envelope-screen.hidden { opacity: 0; visibility: hidden; }
+
+    .env-wrapper {
+      position: relative;
+      width: 280px; height: 200px;
+      cursor: pointer;
+      filter: drop-shadow(0 20px 60px rgba(90,37,53,0.35));
+    }
+    .env-wrapper:hover .env-lid { transform: rotateX(-160deg); }
+
+    .envelope {
+      position: absolute; inset: 0;
+      background: linear-gradient(160deg, #f9eae0 0%, #f0d0c0 100%);
+      border-radius: 6px;
+      border: 1.5px solid var(--gold);
+    }
+    .envelope::before, .envelope::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      border-style: solid;
+    }
+    .envelope::before {
+      left: 0;
+      border-width: 100px 0 0 140px;
+      border-color: transparent transparent transparent #e8c4b0;
+    }
+    .envelope::after {
+      right: 0;
+      border-width: 100px 140px 0 0;
+      border-color: transparent #e8c4b0 transparent transparent;
+    }
+    .env-bottom {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      border-left: 140px solid transparent;
+      border-right: 140px solid transparent;
+      border-bottom: 110px solid #f0d5c5;
+    }
+    .env-lid {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      border-left: 140px solid transparent;
+      border-right: 140px solid transparent;
+      border-top: 110px solid #f5ddd0;
+      transform-origin: top center;
+      transition: transform 0.5s ease;
+      z-index: 2;
+    }
+    .env-seal {
+      position: absolute;
+      top: 45%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2.2rem;
+      z-index: 3;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50%       { transform: translate(-50%, -50%) scale(1.18); }
+    }
+    .env-prompt {
+      margin-top: 2rem;
+      font-family: 'Pinyon Script', cursive;
+      font-size: 1.8rem;
+      color: var(--deep);
+      opacity: 0.85;
+      animation: float 3s ease-in-out infinite;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-6px); }
+    }
+
+    /* ── Birthday ribbon banner ── */
+    .birthday-banner {
+      width: 100%; max-width: 680px;
+      text-align: center;
+      margin-bottom: 1.6rem;
+      position: relative; z-index: 1;
+    }
+    .birthday-banner-text {
+      display: inline-block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--deep);
+      background: linear-gradient(90deg, var(--gold-light), #f9eae0, var(--gold-light));
+      border: 1px solid var(--gold);
+      border-radius: 2px;
+      padding: 0.45rem 2rem;
+      opacity: 0.9;
+    }
+
+    /* ── Main letter page ── */
+    #letter-page {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      padding: 4rem 1rem 6rem;
+      display: flex; flex-direction: column; align-items: center;
+      opacity: 0;
+      animation: fadeIn 1.5s ease 0.3s forwards;
+    }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    .letterhead {
+      width: 100%; max-width: 680px;
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .letterhead-date {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.5rem;
+    }
+    .letterhead-rule {
+      display: flex; align-items: center; gap: 1rem;
+      color: var(--gold);
+      margin: 0.5rem 0;
+    }
+    .letterhead-rule span { flex: 1; height: 1px; background: var(--gold-light); }
+
+    /* ── Paper card ── */
+    .paper {
+      position: relative;
+      width: 100%; max-width: 680px;
+      background: #fffdf8;
+      border: 1px solid var(--gold-light);
+      border-radius: 3px;
+      padding: 4rem 4rem 4.5rem;
+      box-shadow:
+        0 2px 4px rgba(0,0,0,0.04),
+        0 8px 32px rgba(90,37,53,0.10),
+        0 32px 80px rgba(90,37,53,0.06),
+        inset 0 0 0 8px rgba(255,255,255,0.6);
+    }
+    .paper::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: repeating-linear-gradient(
+        transparent, transparent 31px,
+        rgba(200,169,110,0.12) 31px, rgba(200,169,110,0.12) 32px
+      );
+      border-radius: 3px;
+      pointer-events: none;
+    }
+    .paper::after {
+      content: '❧';
+      position: absolute;
+      bottom: 1.5rem; right: 2rem;
+      font-size: 1.5rem;
+      color: var(--gold-light);
+    }
+
+    .salutation {
+      font-family: 'Pinyon Script', cursive;
+      font-size: 2.8rem;
+      color: var(--rose);
+      margin-bottom: 0.4rem;
+      line-height: 1.1;
+    }
+    /* birthday sub-salutation */
+    .sub-salutation {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--gold);
+      margin-bottom: 2rem;
+      letter-spacing: 0.06em;
+    }
+
+    .letter-body {
+      font-size: 1.15rem;
+      line-height: 2rem;
+      color: var(--ink);
+      position: relative; z-index: 1;
+    }
+    .letter-body p { margin-bottom: 1.6rem; }
+    .letter-body em { font-style: italic; color: var(--deep); }
+    .letter-body strong {
+      font-weight: 400;
+      color: var(--rose);
+      font-style: italic;
+    }
+    /* pull-quote styling for the verse */
+    .verse {
+      border-left: 2px solid var(--gold-light);
+      padding-left: 1.4rem;
+      margin: 0.4rem 0 1.6rem;
+      color: var(--deep);
+      font-style: italic;
+    }
+
+    /* declaration block */
+    .declaration {
+      margin-top: 0.5rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-align: center;
+      color: var(--deep);
+      position: relative; z-index: 1;
+    }
+
+    .closing {
+      margin-top: 2.5rem;
+      font-family: 'Pinyon Script', cursive;
+      font-size: 1.9rem;
+      color: var(--rose);
+      line-height: 1.4;
+    }
+    .signature {
+      font-family: 'Pinyon Script', cursive;
+      font-size: 3.2rem;
+      color: var(--deep);
+      margin-top: 0.4rem;
+    }
+
+    .wax-seal {
+      margin-top: 3rem;
+      font-size: 3.5rem;
+      text-align: center;
+      animation: sway 4s ease-in-out infinite;
+    }
+    @keyframes sway {
+      0%, 100% { transform: rotate(-3deg); }
+      50%       { transform: rotate(3deg); }
+    }
+
+    .poem-strip {
+      margin-top: 3rem;
+      width: 100%; max-width: 680px;
+      text-align: center;
+      color: var(--rose);
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      line-height: 1.9;
+      letter-spacing: 0.02em;
+      opacity: 0.75;
+    }
+
+    .corner-deco {
+      position: fixed;
+      top: 1.5rem; right: 1.5rem;
+      font-size: 1.4rem;
+      opacity: 0.28;
+      animation: float 3s ease-in-out infinite;
+      z-index: 2;
+    }
+
+    @media (max-width: 600px) {
+      .paper { padding: 2.5rem 1.8rem 3rem; }
+      .salutation { font-size: 2.2rem; }
+      .signature { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Floating petals + birthday stars -->
+<script>
+  const symbols = ['🌸','🌹','✿','❀','🌷','⭐','✨','💫'];
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (9 + Math.random() * 14) + 's';
+    p.style.animationDelay = (Math.random() * 14) + 's';
+    p.style.fontSize = (0.75 + Math.random() * 0.85) + 'rem';
+    document.body.appendChild(p);
+  }
+</script>
+
+<!-- Envelope intro -->
+<div id="envelope-screen">
+  <div class="env-wrapper" onclick="openLetter()" title="Click to open">
+    <div class="envelope"></div>
+    <div class="env-bottom"></div>
+    <div class="env-lid"></div>
+    <div class="env-seal">🎁</div>
+  </div>
+  <p class="env-prompt">tap to open your present…</p>
+</div>
+
+<div class="corner-deco">♪</div>
+
+<!-- Letter page -->
+<div id="letter-page">
+
+  <div class="birthday-banner">
+    <span class="birthday-banner-text">✦ &nbsp; Happy Birthday &nbsp; ✦</span>
+  </div>
+
+  <div class="letterhead">
+    <div class="letterhead-date" id="letter-date"></div>
+    <div class="letterhead-rule"><span></span>❧<span></span></div>
+    <div style="font-family:'Pinyon Script',cursive;font-size:1.4rem;color:var(--gold);opacity:0.7;">A letter written with pure love❤️</div>
+    <div class="letterhead-rule"><span></span>❧<span></span></div>
+  </div>
+
+  <div class="paper">
+    <div class="salutation">My dearest love,</div>
+    <div class="sub-salutation">whose presence outshines the dawn ✨</div>
+
+    <div class="letter-body">
+      <p>
+        Wishing you a very lovely, <strong>happy birthday</strong> 💖🎂
+      </p>
+
+      <p>
+    <b> THARIKA</b>, I remember the day I first saw you. You stole my heart and made it <em>skip a beat.</em> Since that very moment you've had me dreaming — I think of you every second of the day, and I couldn't help it <em>even if I tried.</em>
+      </p>
+
+      <p>
+        If I could describe the love that I have for you — by borrowing the lyrics of love songs ever written and even the sonnets of Shakespeare — it would still be impossible — Because the love I have for you is something words were never meant to <em>hold</em>.
+      </p>
+
+      <div class="verse">
+        A rose unbloomed, yet shaming the garden fair.<br/>
+        Your laughter weaves a joy no sorrow may impair.
+      </div>
+
+      <p>
+        I love you as long as the sun keeps shining, as long as the stars keep brightening the sky, as long as the earth keeps spinning — and as long as the flowers keep smiling.
+      </p>
+    </div>
+    
+
+    <div class="declaration">
+      — From the very bottom of my heart —<h1> — I love you —</h1>
+    </div>
+
+    <div class="closing">Will you be mine and — <br> let me be yours... <br> ..for the rest of our lives?</div>
+   
+    <div class="signature">—Pasandida Mard</div>
+  </div>
+
+  <div class="wax-seal">💖</div>
+
+  <div class="poem-strip">
+    "I shall love you with every passing moment, and that shall never change." <br/>
+    — (●'◡'●)
+  </div>
+</div>
+
+<script>
+  const d = new Date('2026-05-13');
+  const opts = { year: 'numeric', month: 'long', day: 'numeric' };
+  document.getElementById('letter-date').textContent = d.toLocaleDateString('en-US', opts);
+
+  function openLetter() {
+    document.getElementById('envelope-screen').classList.add('hidden');
+  }
+</script>
+</body>
+</html>
